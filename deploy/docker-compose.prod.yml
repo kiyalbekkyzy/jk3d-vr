@@ -1,0 +1,38 @@
+# Production overlay: Nginx with HTTPS (Let's Encrypt) in front of the API.
+# Run on the server from the repository root:
+#   docker compose -f docker-compose.yml -f deploy/docker-compose.prod.yml up -d --build
+services:
+  api:
+    ports: !reset []          # API is reachable only through Nginx
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "5"}
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    volumes:
+      - ./deploy/nginx/jk3d.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - certs:/etc/letsencrypt
+      - acme:/var/www/acme
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  certbot:
+    image: certbot/certbot:latest
+    volumes:
+      - certs:/etc/letsencrypt
+      - acme:/var/www/acme
+    # Renews every 12 h; the first certificate is issued with deploy/first-cert.sh
+    entrypoint: /bin/sh -c "trap exit TERM; while :; do certbot renew --webroot -w /var/www/acme --quiet; sleep 12h & wait $${!}; done"
+    restart: unless-stopped
+
+volumes:
+  certs:
+  acme:

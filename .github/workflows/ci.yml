@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: {POSTGRES_USER: jk3d, POSTGRES_PASSWORD: jk3d, POSTGRES_DB: jk3d_test}
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U jk3d" --health-interval 5s --health-retries 10
+    defaults:
+      run: {working-directory: backend}
+    steps:
+      - uses: actions/checkout@v4
+        with: {lfs: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements-dev.txt
+      - name: Tests on SQLite
+        run: pytest -q
+      - name: Tests on PostgreSQL
+        env: {TEST_DATABASE_URL: "postgresql+psycopg://jk3d:jk3d@localhost:5432/jk3d_test"}
+        run: pytest -q
+      - name: Dependency audit (report only)
+        run: pip install pip-audit && pip-audit -r requirements.txt || true
+      - name: Secret scan
+        run: "! grep -rIn --exclude-dir=.git -E 'sk-ant-[A-Za-z0-9_-]{20,}' .."
+      - name: Docker image builds
+        run: docker build -t jk3d-api .

@@ -18,7 +18,8 @@ Author: Kiyalbek kyzy Jasmina. Supervisor: Dr. Andrei Ermakov.
 | `services/ask/` | Local voice Q&A service for the guide: speech recognition (faster-whisper), Claude API with offline fallback (Ollama), passport answers, Windows TTS. Copy `config.example.json` to `config.json` |
 | `tools/3dsmax-pilot-scripts/` | Pilot scripts from the manual prototype (Oct–Nov 2026) that the plugins now automate |
 | `unreal/VR_Apartment_Test/` | Unreal project (assets in Git LFS) |
-| `docs/` | Report, [requirements](docs/requirements.md), [security and privacy](docs/security-privacy.md), [accessibility](docs/accessibility.md), [third-party components](docs/third-party.md) |
+| `docs/` | Report, [requirements](docs/requirements.md), [security and privacy](docs/security-privacy.md), [accessibility](docs/accessibility.md), [third-party components](docs/third-party.md), [testing](docs/testing.md), [deployment](docs/deployment.md) |
+| `deploy/` | Production overlay: Nginx + HTTPS, certificates, backup and restore |
 | `docker-compose.yml` | Backend + database for local demo and server |
 
 ## Architecture
