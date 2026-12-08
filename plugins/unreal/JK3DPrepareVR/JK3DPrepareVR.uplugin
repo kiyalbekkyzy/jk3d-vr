@@ -1,0 +1,17 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.3.0",
+  "FriendlyName": "JK3D Prepare VR",
+  "Description": "One button turns a Datasmith interior import into a walkable VR presentation with lighting scenarios, doors, menu and an AI guide.",
+  "Category": "JK3DStudio",
+  "CreatedBy": "JK3DStudio",
+  "CanContainContent": true,
+  "IsBetaVersion": true,
+  "Installed": false,
+  "Plugins": [
+    { "Name": "PythonScriptPlugin", "Enabled": true },
+    { "Name": "EditorScriptingUtilities", "Enabled": true },
+    { "Name": "DatasmithImporter", "Enabled": true }
+  ]
+}

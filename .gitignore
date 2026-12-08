@@ -26,3 +26,6 @@ unreal/**/Content/**/Backup/
 # 3ds Max autosaves
 *.max.bak
 autoback/
+
+# Local service config with API key
+services/ask/config.json

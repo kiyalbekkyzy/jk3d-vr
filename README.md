@@ -13,6 +13,10 @@ Author: Kiyalbek kyzy Jasmina. Supervisor: Dr. Andrei Ermakov.
 | `backend/` | AI Gateway: FastAPI + PostgreSQL. Passport, guide speech, Fact Guard, text-to-speech |
 | `backend/tests/` | Automated tests (pytest): Fact Guard unit tests, API and negative-path tests |
 | `unreal/Scripts/` | Python scripts run inside the Unreal editor (link to the AI Gateway, lighting, collision) |
+| `plugins/3dsmax/JK3DVR/` | **JK3DVR** plugin for 3ds Max 2024/2026 (Python + PySide): 11-tab panel (rooms, light, switches, openings, appliances, walk zones, finish variants, viewer and window view, passport, guide and languages, export) |
+| `plugins/unreal/JK3DPrepareVR/` | Unreal plugin **JK3DPrepareVR** v0.3: applies the JK3DVR settings in a headless build (openings, lighting, navigation, passport, guide) and packages the VR .exe |
+| `services/ask/` | Local voice Q&A service for the guide: speech recognition (faster-whisper), Claude API with offline fallback (Ollama), passport answers, Windows TTS. Copy `config.example.json` to `config.json` |
+| `tools/3dsmax-pilot-scripts/` | Pilot scripts from the manual prototype (Oct–Nov 2026) that the plugins now automate |
 | `unreal/VR_Apartment_Test/` | Unreal project (assets in Git LFS) |
 | `docs/` | Architecture, UML diagrams, work logs |
 | `docker-compose.yml` | Backend + database for local demo and server |
