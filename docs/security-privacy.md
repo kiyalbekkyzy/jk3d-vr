@@ -38,7 +38,7 @@ Version 1.0, 8 December 2026. Follows Appendix 1, section 7 of the FEI Diploma G
 | Data | Purpose | Where stored | Retention | Who sees it |
 | --- | --- | --- | --- | --- |
 | Client's voice | Recognize the spoken question | Only in memory while recognized (faster-whisper on the laptop); not saved to disk | Seconds | Nobody |
-| Text of the client's question | Answer the question | Plain text in `ask_log.txt` on the laptop | Until deleted (**to fix**: clear the log after each show or keep it off by default) | Designer |
+| Text of the client's question | Answer the question | In memory only; `ask_log.txt` keeps just the length and the answer source. Full text is logged only if the designer sets `log_questions: true` for debugging | Seconds (default) | Nobody (default) |
 | Question text in online mode | Answer via Claude API | Sent over HTTPS to Anthropic | According to Anthropic API policy | Anthropic (processor) |
 | Apartment plan and passport | Guide facts, VR build | Laptop; AI Gateway DB | While the project is active | Designer |
 | Client's height (eye level) | Correct viewpoint in VR | Project settings | While the project is active | Designer |
@@ -49,7 +49,7 @@ Rules:
 - No names, phone numbers or addresses are entered into the passport or sent to the AI.
 - Projects made for other companies are not used; the demo uses the author's own apartment model.
 
-Planned before April 2027: question log off by default, "delete show data" button, privacy note shown in the
+Done 08.12.2026: question log off by default. Planned before April 2027: "delete show data" button, privacy note shown in the
 designer panel.
 
 ## 4. Ethics

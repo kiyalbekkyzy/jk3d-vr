@@ -43,6 +43,8 @@ OLLAMA_MODEL = CFG.get("ollama_model", "qwen2.5:7b")
 WHISPER_MODEL = CFG.get("whisper_model", "small")
 GAIN = float(CFG.get("voice_gain", 1.8))
 RATES = {"ru": int(CFG.get("rate_ru", 2)), "en": int(CFG.get("rate_en", 0))}
+# Privacy: client questions are personal data. Off by default; only length and source are logged.
+LOG_QUESTIONS = bool(CFG.get("log_questions", False))
 VOICES = {"ru": CFG.get("voice_ru", "Microsoft Irina Desktop"),
           "en": CFG.get("voice_en", "Microsoft Zira Desktop")}
 
@@ -298,12 +300,12 @@ def process(question_text=None, audio=None):
                 q = ""
             else:
                 q = transcribe(audio, lang)
-        log("Q", room, lang, q)
+        log("Q", room, lang, q if LOG_QUESTIONS else f"<{len(q or '')} chars>")
         if not q:
             a, src = NOT_HEARD[lang], "not_heard"
         else:
             a, src = answer(q, lang, room)
-        log("A", src, a)
+        log("A", src, a if LOG_QUESTIONS else f"<{len(a or '')} chars>")
         with LOCK:
             STATE.update(status="speaking", question=q, answer=a, lines=split_lines(a),
                          source=src, seq=STATE["seq"] + 1, error="")

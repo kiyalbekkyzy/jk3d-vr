@@ -8,5 +8,6 @@
   "voice_en": "Microsoft Zira Desktop",
   "voice_gain": 1.8,
   "room_texts": "C:/UnrealProjects/VR_Apartment_Test/Content/Python/jk3d_guide_texts.json",
-  "pico_speaker": "Pico Streaming Speaker"
+  "pico_speaker": "Pico Streaming Speaker",
+  "log_questions": false
 }

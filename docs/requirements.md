@@ -86,7 +86,7 @@ Priority: **M** must, **S** should, **C** could (MoSCoW).
 | NFR-04 | Correctness of facts | 0 unsupported numbers reach the client | RQ2, Fact Guard tests | Done for scripted lines |
 | NFR-05 | Reliability | The show runs without internet; online LLM failure falls back to offline in < 5 s | Network-off test | Done |
 | NFR-06 | Security | All API endpoints except `/health` require a key; secrets never in Git | Tests `test_requests_without_key_are_rejected`; secret scan before each push | Done |
-| NFR-07 | Privacy | Client voice is processed on the laptop; recordings are not stored after the answer | Code review of `services/ask` | Partial (to verify and document) |
+| NFR-07 | Privacy | Client voice is processed on the laptop; neither audio nor question text is stored after the answer | Code review of `services/ask` (audio only in memory; `log_questions` off by default) | Done |
 | NFR-08 | Usability | A designer who knows 3ds Max prepares a project after a 15-minute introduction | User study | Planned |
 | NFR-09 | Accessibility | Both hands supported; sitting mode with stick movement; RU/EN; eye height adjustable | Checklist in `docs/accessibility.md` | Partial |
 | NFR-10 | Maintainability | Settings file has a schema version; old files migrate automatically | Load a v1 settings file in v0.3 | Done |
