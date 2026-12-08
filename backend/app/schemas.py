@@ -1,5 +1,6 @@
 """Request and response models (validated by Pydantic, documented in /docs)."""
 import re
+from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -112,3 +113,44 @@ class AudioOut(BaseModel):
     speech_id: int
     voice: str
     mime: str
+
+
+class DesignerCreate(BaseModel):
+    id: str = Field(examples=["studio-01"])
+    name: str = Field(min_length=1, max_length=200)
+    guide_addon: bool = False
+    addon_until: datetime | None = None
+
+    @field_validator("id")
+    @classmethod
+    def _id(cls, v: str) -> str:
+        if not ID_RE.match(v):
+            raise ValueError("id may contain only letters, digits, '-' and '_' (max 64)")
+        return v
+
+
+class DesignerUpdate(BaseModel):
+    active: bool | None = None
+    guide_addon: bool | None = None
+    addon_until: datetime | None = None
+
+
+class DesignerOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    name: str
+    active: bool
+    guide_addon: bool
+    addon_until: datetime | None
+
+
+class DesignerCreated(DesignerOut):
+    api_key: str = Field(description="Shown only once; only its hash is stored")
+
+
+class UsageOut(BaseModel):
+    designer_id: str
+    month: str
+    by_kind: dict[str, dict[str, int]]  # {"speech": {"requests": 3, "chars": 1200}, ...}
+    total_requests: int
+    total_chars: int

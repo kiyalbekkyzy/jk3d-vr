@@ -88,6 +88,15 @@ All endpoints except `/health` require `X-API-Key`.
 | `POST /v1/speech/{id}/approve` | Approve speech | 404 |
 | `POST /v1/tts` | Voice an approved speech | 409 not approved, 502 TTS failed |
 | `GET /v1/audio/{id}` | Download audio | 404 |
+| `POST /v1/admin/designers` | *(admin)* Create a designer; returns a personal key once | 403, 409 |
+| `PATCH /v1/admin/designers/{id}` | *(admin)* Turn the AI Guide add-on on/off, set its end date, block a designer | 403, 404 |
+| `POST /v1/admin/designers/{id}/rotate-key` | *(admin)* Issue a new key, the old one stops working | 403, 404 |
+| `GET /v1/admin/designers/{id}/usage?month=YYYY-MM` | *(admin)* Paid AI usage of a designer for a month | 403, 404, 422 |
+
+**Accounts and the paid AI Guide.** The key from `.env` (`API_KEY`) is the administrator key. Each designer
+gets a personal key; only its SHA-256 hash is stored. A designer sees only own projects. Speech generation
+and voice (`POST /v1/speech`, `POST /v1/tts`) belong to the paid AI Guide add-on and answer **402** when the
+add-on is off or expired. Every paid AI call is counted per designer for billing.
 | `GET /v1/projects/{id}/export` | Approved speech + audio ids for the VR app | 404 |
 | `GET /health` | Health check (database) | — |
 

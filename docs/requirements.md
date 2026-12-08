@@ -6,6 +6,18 @@ The system must be complete by April 2027, before the patent application.
 Status: **Done** works in the current build; **Partial** exists but not all acceptance criteria are met;
 **Planned** is scheduled before April 2027.
 
+## 0. Product editions
+
+Decision of 8 December 2026:
+
+| Edition | Contents | AI cost |
+| --- | --- | --- |
+| **JK3DVR Base** | 3ds Max plugin, automatic VR build, walking, openings, light and time of day, passport | No AI calls |
+| **AI Guide add-on** (paid extra) | Robot guide, room lines in RU/EN, voice questions, speech generation and Fact Guard in the AI Gateway | Paid cloud AI (LLM, speech) is covered by the add-on price |
+
+The add-on is switched on by the designer's license; usage of cloud AI is counted per designer so the
+add-on price can be set from real costs. The offline model keeps the guide working without internet.
+
 ## 1. Research questions
 
 **RQ1 (main).** Can a 3ds Max interior project be turned into an interactive, true-scale VR presentation
@@ -51,15 +63,18 @@ Priority: **M** must, **S** should, **C** could (MoSCoW).
 | FR-10 | The client opens doors and furniture with either controller | M | Every opening works from both sides with left and right hand | Done (trigger); grab-the-handle version Planned |
 | FR-11 | The client changes light per room (on/off, warm/neutral/cold) and the sun (morning → evening) from the VR menu | M | Each room remembers its own setting | Done |
 | FR-12 | Wall switches control light scenarios per room | S | Each switch key cycles its scenarios | Planned |
-| FR-13 | The guide robot greets the client and speaks an approved line in each room, in Russian or English | M | All 6 room zones play their line once per visit | Done |
-| FR-14 | The client asks the guide questions by voice; the guide answers only about the interior and its strong sides | M | Off-topic questions (prices, politics) get a polite refusal | Done |
-| FR-15 | The guide works offline (local model and passport answers) | M | Answers with the network disconnected | Done |
+| FR-13 | *(AI Guide add-on)* The guide robot greets the client and speaks an approved line in each room, in Russian or English | M | All 6 room zones play their line once per visit | Done |
+| FR-14 | *(AI Guide add-on)* The client asks the guide questions by voice; the guide answers only about the interior and its strong sides | M | Off-topic questions (prices, politics) get a polite refusal | Done |
+| FR-15 | *(AI Guide add-on)* The guide works offline (local model and passport answers) | M | Answers with the network disconnected | Done |
 | FR-16 | Fact Guard rejects any number in guide speech that is not in the approved passport | M | Automated tests pass; 0 unsupported numbers in exported texts | Done |
 | FR-17 | The designer approves every generated speech text before audio is produced | M | TTS endpoint refuses unapproved speech | Done |
 | FR-18 | Finish variants (A/B/C) can be switched in VR | S | Client switches variants from the menu | Partial (set up in 3ds Max and build; menu button Planned) |
 | FR-19 | The designer sees the client's view on the laptop and a second screen | S | Mirror view on HDMI screen during a show | Planned |
 | FR-20 | After the show the designer gets a report (rooms visited, questions asked) | C | Report file created per show | Planned |
 | FR-21 | Collision check: the plugin warns when an opening door or front hits furniture or a light | S | Known test case (cabinet vs ceiling light) is reported | Planned |
+| FR-22 | The VR build works fully without the AI Guide add-on (no robot, no AI calls) | M | Base build passes all walk, opening and light tests with the guide disabled | Planned |
+| FR-23 | The AI Guide add-on is enabled only for designers with an active add-on license; the check works offline for a limited grace period | M | Without license the guide tab is locked and the AI Gateway answers 402 | Partial (AI Gateway done; lock in the 3ds Max plugin Planned) |
+| FR-24 | The AI Gateway counts cloud AI usage per designer (requests, tokens, audio seconds) | M | Monthly usage report per designer matches provider billing within 5% | Partial (requests and characters counted; tokens and audio seconds Planned) |
 
 ## 4. Non-functional requirements
 
@@ -95,6 +110,7 @@ Requirement → component → evidence (test or check) → result.
 | FR-14, FR-15 | `services/ask/ask_service.py`, `unreal/Scripts/jk3d_ask.py` | Price and district questions refused; offline answers 1–4 s | Passed (manual) |
 | FR-16 | `backend/app/factguard.py` | 9 unit tests in `test_factguard.py`; `test_hallucinated_number_is_rejected` | Passed |
 | FR-17 | `backend/app/routers/speech.py` | `test_speech_blocked_until_approved`, `test_full_flow_speech_tts_export` | Passed |
+| FR-23, FR-24 | `backend/app/security.py`, `routers/admin.py` | 8 tests in `test_designers.py` (add-on 402, expiry, isolation, key hashing, rotation, usage) | Passed |
 | NFR-06 | `backend/app/security.py` | `test_health_needs_no_key`, `test_requests_without_key_are_rejected` | Passed |
 
 Rows marked "manual" will get recorded test protocols (steps, expected, actual) in `docs/testing.md`.

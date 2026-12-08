@@ -1,4 +1,4 @@
-"""Database tables: project, passport fields, designer key points, speech, audio."""
+"""Database tables: designer, project, passport fields, designer key points, speech, audio, AI usage."""
 from datetime import datetime, timezone
 
 from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
@@ -11,10 +11,41 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+class Designer(Base):
+    """A plugin customer. The AI Guide add-on is paid separately (FR-23)."""
+
+    __tablename__ = "designer"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    name: Mapped[str] = mapped_column(String(200))
+    key_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    guide_addon: Mapped[bool] = mapped_column(Boolean, default=False)
+    addon_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class UsageRecord(Base):
+    """One paid AI operation, counted per designer to set the add-on price from real costs (FR-24)."""
+
+    __tablename__ = "usage_record"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    designer_id: Mapped[str | None] = mapped_column(ForeignKey("designer.id", ondelete="SET NULL"),
+                                                    nullable=True, index=True)
+    project_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    kind: Mapped[str] = mapped_column(String(16))  # speech | tts | ask
+    provider: Mapped[str] = mapped_column(String(32))
+    chars: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+
+
 class Project(Base):
     __tablename__ = "project"
 
     id: Mapped[str] = mapped_column(String(64), primary_key=True)  # e.g. "jk3d-001"
+    owner_id: Mapped[str | None] = mapped_column(ForeignKey("designer.id", ondelete="SET NULL"),
+                                                 nullable=True, index=True)
     name: Mapped[str] = mapped_column(String(200))
     brand: Mapped[str] = mapped_column(String(100), default="JK3DStudio")
     address: Mapped[str | None] = mapped_column(String(300), nullable=True)

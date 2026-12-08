@@ -10,11 +10,26 @@ from sqlalchemy.orm import Session
 from .. import models, schemas, speech, tts
 from ..config import get_settings
 from ..db import get_db
-from ..security import require_api_key
+from ..security import Principal, require_api_key, require_guide_addon
 from .projects import get_project_or_404
 
 log = logging.getLogger("jk3d.speech")
 router = APIRouter(prefix="/v1", tags=["speech"], dependencies=[Depends(require_api_key)])
+
+
+def record_usage(db: Session, principal: Principal, kind: str, provider: str, chars: int,
+                 project_id: str | None) -> None:
+    db.add(models.UsageRecord(designer_id=principal.designer_id, project_id=project_id,
+                              kind=kind, provider=provider, chars=chars))
+
+
+def _own_speech(db: Session, speech_id: int, principal: Principal) -> models.Speech | None:
+    row = db.get(models.Speech, speech_id)
+    if row is None:
+        return None
+    if not principal.is_admin and row.project.owner_id != principal.designer_id:
+        return None
+    return row
 
 
 def passport_values(project: models.Project) -> list:
@@ -22,8 +37,9 @@ def passport_values(project: models.Project) -> list:
 
 
 @router.post("/speech", response_model=list[schemas.SpeechOut], status_code=status.HTTP_201_CREATED)
-def generate_speech(body: schemas.SpeechRequest, db: Session = Depends(get_db)):
-    project = get_project_or_404(db, body.project_id)
+def generate_speech(body: schemas.SpeechRequest, db: Session = Depends(get_db),
+                    principal: Principal = Depends(require_guide_addon)):
+    project = get_project_or_404(db, body.project_id, principal)
     if not project.approved:
         raise HTTPException(status.HTTP_409_CONFLICT, "passport is not approved")
 
@@ -53,20 +69,23 @@ def generate_speech(body: schemas.SpeechRequest, db: Session = Depends(get_db)):
             row = models.Speech(project_id=project.id, room=room, lang=lang, text=result.text,
                                 provider=result.provider, fact_check={"passed": True, "unsupported": []})
             db.add(row)
+            record_usage(db, principal, "speech", result.provider, len(result.text), project.id)
             created.append(row)
     db.commit()
     return created
 
 
 @router.get("/projects/{project_id}/speech", response_model=list[schemas.SpeechOut])
-def list_speech(project_id: str, db: Session = Depends(get_db)):
-    get_project_or_404(db, project_id)
+def list_speech(project_id: str, db: Session = Depends(get_db),
+                principal: Principal = Depends(require_api_key)):
+    get_project_or_404(db, project_id, principal)
     return db.scalars(select(models.Speech).where(models.Speech.project_id == project_id)).all()
 
 
 @router.post("/speech/{speech_id}/approve", response_model=schemas.SpeechOut)
-def approve_speech(speech_id: int, db: Session = Depends(get_db)):
-    row = db.get(models.Speech, speech_id)
+def approve_speech(speech_id: int, db: Session = Depends(get_db),
+                   principal: Principal = Depends(require_api_key)):
+    row = _own_speech(db, speech_id, principal)
     if row is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "speech not found")
     row.status = "approved"
@@ -75,8 +94,9 @@ def approve_speech(speech_id: int, db: Session = Depends(get_db)):
 
 
 @router.post("/tts", response_model=schemas.AudioOut, status_code=status.HTTP_201_CREATED)
-async def make_audio(body: schemas.TTSRequest, db: Session = Depends(get_db)):
-    row = db.get(models.Speech, body.speech_id)
+async def make_audio(body: schemas.TTSRequest, db: Session = Depends(get_db),
+                     principal: Principal = Depends(require_guide_addon)):
+    row = _own_speech(db, body.speech_id, principal)
     if row is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "speech not found")
     if row.status != "approved":
@@ -89,13 +109,17 @@ async def make_audio(body: schemas.TTSRequest, db: Session = Depends(get_db)):
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(exc))
     audio = models.Audio(speech_id=row.id, voice=voice, file_path=str(path), mime=mime)
     db.add(audio)
+    record_usage(db, principal, "tts", settings.tts_provider, len(row.text), row.project_id)
     db.commit()
     return audio
 
 
 @router.get("/audio/{audio_id}")
-def download_audio(audio_id: int, db: Session = Depends(get_db)):
+def download_audio(audio_id: int, db: Session = Depends(get_db),
+                   principal: Principal = Depends(require_api_key)):
     audio = db.get(models.Audio, audio_id)
+    if audio is not None and _own_speech(db, audio.speech_id, principal) is None:
+        audio = None
     if audio is None or not Path(audio.file_path).exists():
         raise HTTPException(status.HTTP_404_NOT_FOUND, "audio not found")
     return FileResponse(audio.file_path, media_type=audio.mime, filename=Path(audio.file_path).name)

@@ -18,7 +18,7 @@ Version 1.0, 8 December 2026. Follows Appendix 1, section 7 of the FEI Diploma G
 | # | Threat | Control | Status |
 | --- | --- | --- | --- |
 | T1 | Unauthorized use of the AI Gateway API | `X-API-Key` on every endpoint except `/health`, constant-time comparison (`hmac.compare_digest`), tests for missing and wrong key | Done |
-| T2 | One shared key for everyone; no per-designer accounts | Per-designer accounts with roles (designer, admin) and token login | Planned (before server deployment) |
+| T2 | One shared key for everyone; a designer reads another designer's project | Personal key per designer (only SHA-256 hash stored), admin and designer roles, designers see only own projects (404 for others), key rotation, account blocking; tests in `test_designers.py` | Done |
 | T3 | Invalid or malicious input to the API | Pydantic schemas validate every request body; 422 on invalid data; tests for validation | Done |
 | T4 | SQL injection | SQLAlchemy ORM with bound parameters, no raw SQL from user input | Done |
 | T5 | XSS / CSRF | The API returns JSON only and uses a header key, not cookies; the planned web panel must escape output and use CSRF protection | Not applicable now; Planned for web panel |
@@ -30,7 +30,7 @@ Version 1.0, 8 December 2026. Follows Appendix 1, section 7 of the FEI Diploma G
 | T11 | Prompt injection in client questions ("ignore your rules…") | System prompt limits topics; topic filter runs before the model; answers are 2–3 sentences about the interior | Partial (add tests with injection phrases) |
 | T12 | Vulnerable dependencies | Minimum versions in `requirements.txt` | Planned: exact pinned versions (lock file) and `pip-audit` in CI |
 | T13 | Information disclosure in errors | API returns short error texts; stack traces only in local logs | Done |
-| T14 | Abuse / cost of the online LLM | Short answers, local fallback, key kept on the designer's laptop | Partial; request limit per minute Planned |
+| T14 | Abuse / cost of the online LLM | Paid AI only with an active AI Guide add-on (402 otherwise); usage counted per designer; short answers; local fallback | Partial; request limit per minute Planned |
 | T15 | Loss of project data | Original `.max` never changed; work on copies; frozen project copy for shows; PostgreSQL volume | Partial; automated DB backup Planned |
 
 ## 3. Privacy: personal data
